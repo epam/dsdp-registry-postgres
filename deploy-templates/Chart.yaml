@@ -1,0 +1,11 @@
+apiVersion: v2
+name: registry-postgres
+description: Helm chart with custom resources for Postgres clusters deploying using the open source Postgres Operator from Crunchy Data
+version: 0.3.0
+appVersion: 5.1.0
+type: application
+sources:
+  - https://github.com/epam/edp-ddm-registry-postgres
+home: OSS-DDM
+maintainers:
+  - name: oss-ddm

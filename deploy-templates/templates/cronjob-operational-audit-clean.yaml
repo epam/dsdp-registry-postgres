@@ -1,0 +1,138 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Values.postgresCluster.cronJob.name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  schedule: {{ .Values.postgresCluster.cronJob.schedule }}
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: {{ .Values.postgresCluster.cronJob.name }}
+        spec:
+          {{- if .Values.global.imagePullSecrets }}
+          imagePullSecrets:
+            {{- range .Values.global.imagePullSecrets }}
+            - name: {{ . }}
+            {{- end }}
+          {{- else if .Values.image.pullSecrets }}
+          imagePullSecrets:
+            {{- range .Values.image.pullSecrets }}
+            - name: {{ . }}
+            {{- end }}
+          {{- end }}
+          restartPolicy: OnFailure
+          {{- with .Values.podSecurityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- if or .Values.dbchecker.enabled .Values.extraInitContainers }}
+          initContainers:
+            {{- if and .Values.dbchecker.enabled }}
+            - name: dbchecker
+              image: "{{ .Values.global.imageRegistry | default "docker.io" }}/{{ .Values.dbchecker.image.repository }}:{{ .Values.dbchecker.image.tag }}"
+              imagePullPolicy: {{ .Values.dbchecker.image.pullPolicy }}
+              securityContext:
+                {{- toYaml .Values.dbchecker.securityContext | nindent 16 }}
+              command:
+                - sh
+                - -c
+                - |
+                  echo 'Waiting for Database to become ready...'
+
+                  # Ensure environment variables are set
+                  if [ -z "$POSTGRES_ADDRESS" ] || [ -z "$POSTGRES_PORT" ]; then
+                    echo "ERROR: POSTGRES_ADDRESS or POSTGRES_PORT are not set properly."
+                    exit 1
+                  fi
+
+                  until printf "." && nc -z -w 2 "$POSTGRES_ADDRESS" "$POSTGRES_PORT"; do
+                      sleep 2;
+                  done;
+
+                  echo 'Database OK ✓'
+              resources:
+                {{- toYaml .Values.dbchecker.resources | nindent 16 }}
+              env:
+                - name: POSTGRES_ADDRESS
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.postgresCluster.operationalClusterSecret.name }}
+                      key: address
+                - name: POSTGRES_PORT
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.postgresCluster.operationalClusterSecret.name }}
+                      key: port
+            {{- end }}
+            {{- with .Values.extraInitContainers }}
+            {{- tpl . $ | nindent 8 }}
+            {{- end }}
+          {{- end }}
+          containers:
+            - name: {{ .Values.postgresCluster.cronJob.name }}
+              image: "{{ .Values.global.imageRegistry | default "docker.io" }}/{{ .Values.postgresCluster.cronJob.image.repository }}:{{ .Values.postgresCluster.cronJob.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              {{- with .Values.container.securityContext }}
+              securityContext:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              args:
+                - psql
+                - "-p"
+                - "{{ .Values.postgresCluster.port }}"
+                - {{ include "registry-postgres.auditDatabaseName" . }}
+                - "-c"
+                - "delete from audit_event ae where received <(current_timestamp -interval '{{ .Values.postgresCluster.cronJob.interval }}' day) and (application_name ,name ) in (('process-history-service-persistence', 'Kafka request. Method: save'), ('registry-rest-api','DB request. Method: search'), ('registry-rest-api', 'HTTP request. Method: search'));"
+              env:
+                - name: PGHOST
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.postgresCluster.operationalClusterSecret.name }}
+                      key: address
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.postgresCluster.operationalClusterSecret.name }}
+                      key: username
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.postgresCluster.operationalClusterSecret.name }}
+                      key: password
+                {{- if .Values.postgresCluster.ssl.enabled }}
+                - name: PGSSLMODE
+                  value: "require"
+                - name: PGSSLROOTCERT
+                  value: "/postgres/certs/ca.crt"
+                - name: PGSSLCERT
+                  value: "/postgres/certs/client.crt"
+                - name: PGSSLKEY
+                  value: "/postgres/certs/client.key"
+                {{- end }}
+              {{- with .Values.container.resources }}
+              resources:
+                {{- toYaml . | nindent 16 }}
+              {{- end }}
+              {{- if .Values.postgresCluster.ssl.enabled }}
+              volumeMounts:
+                - name: ssl
+                  mountPath: /postgres/certs
+                  readOnly: true
+              {{- end }}
+          {{- if .Values.postgresCluster.ssl.enabled }}
+          volumes:
+            - name: ssl
+              secret:
+                secretName: {{ .Values.postgresCluster.operationalClusterSecret.name }}
+                defaultMode: 0600
+                items:
+                  - key: cacert
+                    path: ca.crt
+                  - key: cert
+                    path: client.crt
+                  - key: key
+                    path: client.key
+          {{- end }}

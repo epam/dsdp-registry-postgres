@@ -1,0 +1,96 @@
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+
+auditDbName:
+
+clusterName: dev
+
+container:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 1Gi
+  securityContext:
+    runAsGroup: 999
+    runAsNonRoot: true
+    runAsUser: 999
+
+dbchecker:
+  enabled: true
+  image:
+    pullPolicy: IfNotPresent
+    repository: busybox
+    tag: 1.32
+  resources:
+    limits:
+      cpu: "20m"
+      memory: "32Mi"
+    requests:
+      cpu: "20m"
+      memory: "32Mi"
+  securityContext:
+    allowPrivilegeEscalation: false
+    runAsGroup: 1000
+    runAsNonRoot: true
+    runAsUser: 1000
+
+eso:
+  clusterSecretStore: vault
+  enabled: true
+  postgresSecretPath: postgres/sa-creds
+
+image:
+  pullPolicy: IfNotPresent
+  pullSecrets:
+    - regcred
+
+name: registry-postgres
+
+podSecurityContext:
+  fsGroup: 999
+
+postgresCluster:
+  analyticalClusterSecret:
+    name: postgresql-connection-details
+  appsSecretName: postgresql-apps-secrets
+  archiveSchema: archive
+  cronJob:
+    image:
+      repository: postgres
+      tag: 17.7
+    interval: 3
+    name: operational-audit-clean
+    schedule: "30 0 * * *"
+  dbName: registry
+  jobName: run-db-scripts-job
+  operationalClusterSecret:
+    name: postgresql-connection-details
+  port: 5432
+  postgresVersion: 17.7
+  pubHost: operational-primary
+  pubPort: 5432
+  pubUser: postgres
+  secrets:
+    appRolesSecrets:
+      admRole: admin_role
+      anAdm: analytics_admin
+      anRole: analytics_auditor
+      anSvc: audit_service_user
+      appRole: application_role
+      excerptExporter: excerpt_exporter
+      excerptSvc: excerpt_service_user
+      excerptWork: excerpt_worker_user
+      geoserverRole: geoserver_role
+      histRole: historical_data_role
+      notificationService: notification_service_user
+      notificationTemplatePublisher: notification_template_publisher_user
+      processHistoryRole: process_history_role
+      redashAdminRole: redash_admin_role
+      regOwner: registry_owner_role
+      regRegulationRole: registry_regulation_management_role
+      regTemplateOwner: registry_template_owner_role
+      settRole: settings_role
+      strapiRole: strapi_role
+  ssl:
+    enabled: false
