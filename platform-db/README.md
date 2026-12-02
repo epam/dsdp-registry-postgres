@@ -96,15 +96,27 @@ Liquibase allows a dynamic substitution of properties in your changelog. The tok
 
 Example - [00010_init-db.sql](../platform-db/changesets/registry/00010_init-db.sql)
 ### Changeset attributes
-#### context:"sub" or context:"pub"
-Executes the change if the particular context was passed at runtime. We use it only for the **registry** and **postgres** DBs. There are three options: 
+#### context:"sub" or context:"pub" or context:"drdp"
+Executes the change if the particular context was passed at runtime. We use it only for the **registry** and **postgres** DBs. Options:
 * no context - run on both master and replica
 * context:"pub" - run only on master
 * context:"sub" - run only on replica
+* context:"drdp" - run only when `DRDP_ENABLED=true` (DRDP phase contexts include `drdp`)
 
 All other DBs scripts executed only on master
 
 Example [00040_create-other-roles.sql](changesets/postgres/00040_create-other-roles.sql)
+Example DRDP-only: [00140_create-redash.sql](changesets/postgres/00140_create-redash.sql), [00060_create-registry.sql](changesets/postgres/00060_create-registry.sql), [00090_create-geoserver_role.sql](changesets/postgres/00090_create-geoserver_role.sql), [00100_create-registry_template.sql](changesets/postgres/00100_create-registry_template.sql)
+
+The registry and registry_template databases (and `registry-changelog.xml` itself) are only migrated when `DRDP_ENABLED=true` — `run_single_instance()` does not call `run_registry_dbs()`.
+#### labels:"shared" / labels:"drdp" / labels:"shared,drdp"
+Used by `update.sh` when `DRDP_ENABLED=true` to split `postgres/` create scripts across two Postgres instances:
+* `shared` — platform DBs on the shared instance (`audit`, `settings`, `excerpt`, `camunda`, …)
+* `drdp` — registry/redash family on the dedicated PostGIS instance (`registry`, `registry_template`, `redash`, `redash_admin`, related roles)
+* `shared,drdp` — must exist on both instances (e.g. `appRole`, `pg_stat_statements`)
+* `replica` — historical replica-only roles; excluded from both DRDP phases
+
+When `DRDP_ENABLED` is unset/false, `update.sh` does not pass `--label-filter`, so all labeled changesets still run on the single instance (same behaviour as before).
 #### runOnChange:true
 Executes the change the first time it is seen and each time the changeset has been changed. We use it for procedures, views and triggers.
 #### runInTransaction:false

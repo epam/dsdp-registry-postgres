@@ -6,6 +6,11 @@ auditDbName:
 
 clusterName: dev
 
+certificate:
+  postgres:
+    enabled: false
+  issuerName: ""
+
 container:
   resources:
     requests:
@@ -58,7 +63,7 @@ postgresCluster:
   cronJob:
     image:
       repository: postgres
-      tag: 17.7
+      tag: 18.4
     interval: 3
     name: operational-audit-clean
     schedule: "30 0 * * *"
@@ -67,7 +72,7 @@ postgresCluster:
   operationalClusterSecret:
     name: postgresql-connection-details
   port: 5432
-  postgresVersion: 17.7
+  postgresVersion: 18.4
   pubHost: operational-primary
   pubPort: 5432
   pubUser: postgres
@@ -78,19 +83,34 @@ postgresCluster:
       anRole: analytics_auditor
       anSvc: audit_service_user
       appRole: application_role
+      bpSettingsRole: bp_settings_role
+      bpSettingsSvc: bp_settings_service_user
+      camundaRole: camunda_role
+      camundaRoRole: camunda_ro_role
+      camundaSvc: camunda_service_user
+      contactUsRole: contact_us_role
+      contactUsSvc: contact_us_service_user
+      digitalDocumentRole: digital_document_role
+      digitalDocumentSvc: digital_document_service_user
       excerptExporter: excerpt_exporter
+      excerptRole: excerpt_role
       excerptSvc: excerpt_service_user
       excerptWork: excerpt_worker_user
       geoserverRole: geoserver_role
       histRole: historical_data_role
+      notificationRole: notification_role
       notificationService: notification_service_user
       notificationTemplatePublisher: notification_template_publisher_user
       processHistoryRole: process_history_role
+      processHistorySvc: process_history_service_user
       redashAdminRole: redash_admin_role
       regOwner: registry_owner_role
       regRegulationRole: registry_regulation_management_role
       regTemplateOwner: registry_template_owner_role
       settRole: settings_role
+      settingsSvc: settings_service_user
       strapiRole: strapi_role
+      strapiSvc: strapi_service_user
   ssl:
     enabled: false
+    defaultMode: 0600

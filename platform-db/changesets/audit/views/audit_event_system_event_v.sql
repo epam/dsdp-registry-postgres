@@ -10,7 +10,6 @@ select id
      , timestamp
      , user_keycloak_id
      , user_name
-     , user_drfo
      , source_system
      , source_application
      , source_business_process

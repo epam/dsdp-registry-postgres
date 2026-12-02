@@ -44,13 +44,15 @@ create index bpm_history_task__assignee__end_time__i on bpm_history_task using b
 create index bpm_history_task__assignee__start_time__i on bpm_history_task using btree (assignee, start_time);
 
 
---changeset platform:set-privileges
+--changeset platform:set-privileges runOnChange:true
 -- revoke
 revoke connect on database ${clusterName}_${environment}_process_history from public;
-revoke all privileges on all tables in schema public from public;
+
+revoke all on bpm_history_process from public;
+revoke all on bpm_history_task from public;
 
 -- grants
--- role process_history_role
+-- role process_history_owner_user
 grant connect on database ${clusterName}_${environment}_process_history to ${processHistoryRoleName};
 grant select, insert, update on bpm_history_process to ${processHistoryRoleName};
 grant select, insert, update on bpm_history_task to ${processHistoryRoleName};

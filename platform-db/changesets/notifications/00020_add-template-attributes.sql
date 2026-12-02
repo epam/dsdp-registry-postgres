@@ -1,5 +1,6 @@
 --liquibase formatted sql
 --changeset platform:create-notification-attrs
+--validCheckSum: ANY
 
 -- notification_template model
 alter table notification_template

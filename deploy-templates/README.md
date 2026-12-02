@@ -1,26 +1,28 @@
 # registry-postgres
 
-![Version: 0.3.0](https://img.shields.io/badge/Version-0.3.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 5.1.0](https://img.shields.io/badge/AppVersion-5.1.0-informational?style=flat-square)
+![Version: 0.3.2](https://img.shields.io/badge/Version-0.3.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 5.1.0](https://img.shields.io/badge/AppVersion-5.1.0-informational?style=flat-square)
 
 Helm chart with custom resources for Postgres clusters deploying using the open source Postgres Operator from Crunchy Data
 
-**Homepage:** <OSS-DDM>
+**Homepage:** <https://github.com/epam/dsdp-registry-postgres>
 
 ## Maintainers
 
 | Name | Email | Url |
 | ---- | ------ | --- |
-| oss-ddm |  |  |
+| DEV Team |  |  |
 
 ## Source Code
 
-* <https://github.com/epam/edp-ddm-registry-postgres>
+* <https://github.com/epam/dsdp-registry-postgres>
 
 ## Values
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | auditDbName | string | `nil` |  |
+| certificate.issuerName | string | `""` |  |
+| certificate.postgres.enabled | bool | `false` |  |
 | clusterName | string | `"dev"` |  |
 | container.resources.requests.cpu | string | `"100m"` |  |
 | container.resources.requests.memory | string | `"1Gi"` |  |
@@ -52,7 +54,7 @@ Helm chart with custom resources for Postgres clusters deploying using the open 
 | postgresCluster.appsSecretName | string | `"postgresql-apps-secrets"` |  |
 | postgresCluster.archiveSchema | string | `"archive"` |  |
 | postgresCluster.cronJob.image.repository | string | `"postgres"` |  |
-| postgresCluster.cronJob.image.tag | float | `17.7` |  |
+| postgresCluster.cronJob.image.tag | float | `18.4` |  |
 | postgresCluster.cronJob.interval | int | `3` |  |
 | postgresCluster.cronJob.name | string | `"operational-audit-clean"` |  |
 | postgresCluster.cronJob.schedule | string | `"30 0 * * *"` |  |
@@ -60,7 +62,7 @@ Helm chart with custom resources for Postgres clusters deploying using the open 
 | postgresCluster.jobName | string | `"run-db-scripts-job"` |  |
 | postgresCluster.operationalClusterSecret.name | string | `"postgresql-connection-details"` |  |
 | postgresCluster.port | int | `5432` |  |
-| postgresCluster.postgresVersion | float | `17.7` |  |
+| postgresCluster.postgresVersion | float | `18.4` |  |
 | postgresCluster.pubHost | string | `"operational-primary"` |  |
 | postgresCluster.pubPort | int | `5432` |  |
 | postgresCluster.pubUser | string | `"postgres"` |  |
@@ -69,18 +71,33 @@ Helm chart with custom resources for Postgres clusters deploying using the open 
 | postgresCluster.secrets.appRolesSecrets.anRole | string | `"analytics_auditor"` |  |
 | postgresCluster.secrets.appRolesSecrets.anSvc | string | `"audit_service_user"` |  |
 | postgresCluster.secrets.appRolesSecrets.appRole | string | `"application_role"` |  |
+| postgresCluster.secrets.appRolesSecrets.bpSettingsRole | string | `"bp_settings_role"` |  |
+| postgresCluster.secrets.appRolesSecrets.bpSettingsSvc | string | `"bp_settings_service_user"` |  |
+| postgresCluster.secrets.appRolesSecrets.camundaRoRole | string | `"camunda_ro_role"` |  |
+| postgresCluster.secrets.appRolesSecrets.camundaRole | string | `"camunda_role"` |  |
+| postgresCluster.secrets.appRolesSecrets.camundaSvc | string | `"camunda_service_user"` |  |
+| postgresCluster.secrets.appRolesSecrets.contactUsRole | string | `"contact_us_role"` |  |
+| postgresCluster.secrets.appRolesSecrets.contactUsSvc | string | `"contact_us_service_user"` |  |
+| postgresCluster.secrets.appRolesSecrets.digitalDocumentRole | string | `"digital_document_role"` |  |
+| postgresCluster.secrets.appRolesSecrets.digitalDocumentSvc | string | `"digital_document_service_user"` |  |
 | postgresCluster.secrets.appRolesSecrets.excerptExporter | string | `"excerpt_exporter"` |  |
+| postgresCluster.secrets.appRolesSecrets.excerptRole | string | `"excerpt_role"` |  |
 | postgresCluster.secrets.appRolesSecrets.excerptSvc | string | `"excerpt_service_user"` |  |
 | postgresCluster.secrets.appRolesSecrets.excerptWork | string | `"excerpt_worker_user"` |  |
 | postgresCluster.secrets.appRolesSecrets.geoserverRole | string | `"geoserver_role"` |  |
 | postgresCluster.secrets.appRolesSecrets.histRole | string | `"historical_data_role"` |  |
+| postgresCluster.secrets.appRolesSecrets.notificationRole | string | `"notification_role"` |  |
 | postgresCluster.secrets.appRolesSecrets.notificationService | string | `"notification_service_user"` |  |
 | postgresCluster.secrets.appRolesSecrets.notificationTemplatePublisher | string | `"notification_template_publisher_user"` |  |
 | postgresCluster.secrets.appRolesSecrets.processHistoryRole | string | `"process_history_role"` |  |
+| postgresCluster.secrets.appRolesSecrets.processHistorySvc | string | `"process_history_service_user"` |  |
 | postgresCluster.secrets.appRolesSecrets.redashAdminRole | string | `"redash_admin_role"` |  |
 | postgresCluster.secrets.appRolesSecrets.regOwner | string | `"registry_owner_role"` |  |
 | postgresCluster.secrets.appRolesSecrets.regRegulationRole | string | `"registry_regulation_management_role"` |  |
 | postgresCluster.secrets.appRolesSecrets.regTemplateOwner | string | `"registry_template_owner_role"` |  |
 | postgresCluster.secrets.appRolesSecrets.settRole | string | `"settings_role"` |  |
+| postgresCluster.secrets.appRolesSecrets.settingsSvc | string | `"settings_service_user"` |  |
 | postgresCluster.secrets.appRolesSecrets.strapiRole | string | `"strapi_role"` |  |
+| postgresCluster.secrets.appRolesSecrets.strapiSvc | string | `"strapi_service_user"` |  |
+| postgresCluster.ssl.defaultMode | int | `384` |  |
 | postgresCluster.ssl.enabled | bool | `false` |  |

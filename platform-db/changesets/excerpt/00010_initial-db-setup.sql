@@ -1,8 +1,10 @@
 --liquibase formatted sql
 --changeset platform:create-extension-uuid-ossp
+--validCheckSum: ANY
 create extension if not exists "uuid-ossp";
 
 --changeset platform:create-tables
+--validCheckSum: ANY
 -- table excerpt_template
 create table if not exists excerpt_template (
 	id uuid not null default uuid_generate_v4(),

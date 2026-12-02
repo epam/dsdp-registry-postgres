@@ -3,6 +3,7 @@
 create extension if not exists "uuid-ossp";
 
 --changeset platform:create-tables
+--validCheckSum: ANY
 -- table notification_template
 create table if not exists notification_template (
 	id uuid not null default uuid_generate_v4(),

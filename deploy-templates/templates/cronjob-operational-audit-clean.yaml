@@ -126,13 +126,13 @@ spec:
           volumes:
             - name: ssl
               secret:
-                secretName: {{ .Values.postgresCluster.operationalClusterSecret.name }}
-                defaultMode: 0600
+                secretName: {{ if .Values.certificate.postgres.enabled }}{{ include "registry-postgres.certificate.postgresSecretName" . }}{{ else }}{{ .Values.postgresCluster.operationalClusterSecret.name }}{{ end }}
+                defaultMode: {{ .Values.postgresCluster.ssl.defaultMode }}
                 items:
-                  - key: cacert
+                  - key: {{ if .Values.certificate.postgres.enabled }}ca.crt{{ else }}cacert{{ end }}
                     path: ca.crt
-                  - key: cert
+                  - key: {{ if .Values.certificate.postgres.enabled }}tls.crt{{ else }}cert{{ end }}
                     path: client.crt
-                  - key: key
+                  - key: {{ if .Values.certificate.postgres.enabled }}tls.key{{ else }}key{{ end }}
                     path: client.key
           {{- end }}
